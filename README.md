@@ -15,7 +15,7 @@
     - [Информационные системы и технологии](/content/Courses/IT_systems/README.md)
     - [Основы проектирования баз данных](/content/Courses/Basics_database_design/README.md)
     - [Обеспечение качества функционирования компьютерных систем](/content//Courses/Ensuring_quality_computer_systems_functioning/)
-    - [Поддержка и тестирование программных модулей](/content/Courses/SupportAndTesting_of_software_modules/)
+    - [Поддержка и тестирование программных модулей](/content/Courses/SupportAndTesting_of_software_modules/README.md)
     - [Операционные системы и среды](/content/Courses/OS_and_Environments/README.md)
     - [Технология разработки и защиты БД](/content/Courses/Basics_database_design/README.md)
 
@@ -48,7 +48,21 @@
 1. Для пользователей **Windows 10/11** установку приложений в **Windows** рекомендуется использовать [**WinGet**](https://learn.microsoft.com/ru-ru/windows/package-manager/winget/)! Проверить у себя в **PowerShell** установленный **WinGet** командой `winget --info`. Если не установлен, то:
     - Установить [WinGet - Windows Package Manager](https://apps.microsoft.com/detail/9nblggh4nns1?hl=ru-RU&gl=RU) или [с Github](https://github.com/microsoft/winget-cli/releases)
 1. Приложение [Teams](https://teams.microsoft.com/v2/) или браузер [Edge](https://www.microsoft.com/ru-ru/edge/download?form=MA13FW) или в **PowerShell** - `winget install Microsoft.Teams` и `winget install Microsoft.Edge`
-1. **Git** (Git-Bash) [Git-Bash](https://git-scm.com/) или установить в **PowerShell** командой `winget install Git.Git` или `winget install --id Git.Git -e --source winget`
+1. **Git** (Git-Bash) [Git-Bash](https://git-scm.com/)
+    - Установить в **Windows** через терминал **PowerShell (Администратор)** командой `winget install Git.Git` или `winget install --id Git.Git -e --source winget`
+    - Установить **Ubuntu WSL**:
+    ```shell
+    sudo apt update && sudo apt install git
+    ```
+    - Установить **Alt Linux 11**:
+    ```shell
+    su - -c "apt-get update && apt-get install git"
+    ```
+    - Установить в **macOS**:
+    ```shell
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    brew install git
+    ```
 1. **Micro** - консольный текстовый редактор (требуется для редакторивания слияний в **Git**)
     - Установить в **Windows**:
     ```shell
@@ -74,7 +88,7 @@
     ```shell
     brew install micro
     ```
-1. Регистрация в [Яндекс](https://ya.ru/) или [VK](https://vk.com/) - для регистрации на [Gitflic.ru](gitflic.ru)
+1. Регистрация в [Google](google.com), [Яндекс](https://ya.ru/) или [VK](https://vk.com/) - для регистрации на [Gitflic.ru](gitflic.ru)
 1. Создать публичный репозиторий с `README.md` на [gitflic.ru](gitflic.ru) или [Github](github.com) (для **GitHub** может понадобиться VPN)
 1. **Dia** [Dia](https://ru.wikipedia.org/wiki/Dia) - `winget install gnome.Dia` (опционально)
 1. **VSCode** [VSCode](https://code.visualstudio.com/) или в **PowerShell** - `winget install Microsoft.VisualStudioCode` или `winget install --id Microsoft.VisualStudioCode -e --source winget`
@@ -176,20 +190,20 @@ git config --global user.email "rosa@mail.ru"
             - После перезагрузки найти **Ubuntu** можно из **Главного меню** и запустить её как обычное приложение **Windows**
             - Обновить **Ubuntu**: в терминале **Ubuntu** запустить команду `sudo apt list --upgradable -a && sudo apt update && sudo apt full-upgrade -y`
             - Если забыли пароль от **Ubuntu**, `passwd имя_пользователя` (получить имя пользователя Ubuntu командой `ls /home`)
-            - Установить дополнительные утилиты в **Ubuntu**: в терминале **Ubuntu** запустить команду `sudo apt update && sudo apt install -y mc htop tree whois sl fastfetch wget curl inxi ncdu micro xclip xsel cmatrix caca-utils lm-sensors nyancat net-tools bat`
-            - Установить поддержку `g++` и `clang++` в терминале **Ubuntu**: `sudo apt update && sudo apt install -y build-essential git gdb ascii clang mingw-w64`
+            - Установить дополнительные утилиты в **Ubuntu**: в терминале **Ubuntu** запустить команду `sudo apt update && sudo apt install -y mc htop tree whois sl fastfetch wget curl inxi ncdu micro xclip xsel cmatrix caca-utils lm-sensors nyancat net-tools bat git ascii`
+            - Установить поддержку `g++` и `clang++` в терминале **Ubuntu**: `sudo apt update && sudo apt install -y build-essential git gdb  ascii clang mingw-w64`
             - Добавить пользователя в группу `sudo usermod -aG docker $USER` для полноценной работы **Docker** в **Ubuntu WSL**
             - Проверить работу **Ubuntu** командами:
             - `uname -a` - краткая информация о системе
-            - `neofetch` или `fastfetch` - наглядная ин-фа о системе
+            - `fastfetch` или `neofetch` - наглядная ин-фа о системе
             - `htop` - процессы в режиме реального времени. Выйти по **Q** или **Ctrl+C**
             - `sl`
             - `ascii -d`
             - `inxi -F`
             - `cmatrix` - выйти из "матрицы" по клавише **Q**
             - `cacafire`
-    - Для старых версий **Windows 10**. **(Не обязательно!)** Если обновления **Ubuntu** завершаться ошибкой, то надо в **Windows PowerShell** (Администратор) задать версию **WSL 2** по умолчанию: `wsl --set-default-version 2`
-    - Для удаления Ubuntu WSL выполнить: `wsl --unregister Unbuntu` и `winget uninstall Ubuntu` и перезагрузить компьютер
+    - Для старых версий **Windows 10**. **(Не обязательно!)** Если обновления **Ubuntu** завершаться ошибкой, то надо в **Windows PowerShell** (Администратор) возможно попробовать задать версию **WSL 2** по умолчанию: `wsl --set-default-version 2`
+    - Для удаления Ubuntu **WSL** выполнить: `wsl --unregister Unbuntu` и `winget uninstall Ubuntu` и перезагрузить компьютер
 
 > Если компьютер не тянет для **WSL 2.0** и **Docker**, то можно попробовать выполнять задачи в [**Codespace**](https://github.com/features/codespaces) (но не желательно, т.к. очень ограниченный функционал!)
 
@@ -208,7 +222,8 @@ git config --global user.email "rosa@mail.ru"
 1. Запустить **Docker Desktop** (можно добавить в автозагрузку для удобства);
 1. Установить и запустить тестовый контейнер `docker run hello-world`
 1. Если `docker run hello-world` не срабатывает, то в **Ubuntu WSL** выполните `sudo service docker restart`
-1. Включите интеграцию с **WSL**: После запуска **Docker Desktop** перейдите в **Settings** (Настройки) → Resources (Ресурсы) → **WSL Integration** (Интеграция с WSL).
+1. Включите интеграцию с **WSL**: После запуска **Docker Desktop** перейдите в **Settings** (Настройки) → Resources (Ресурсы) → **WSL Integration** (Интеграция с **WSL**).
+1. В **Docker Desktop Windows** настройте **File sharing** - `C:\`, **WSL integration** - `ON/Ubuntu` и **Choose Virtual Mashine** - `WSL 2
 1. Перезагрузить компьютер;
 
 > Если компьютер не тянет в **WSL 2.0** и **Docker**, то можно ограничется [Codespace](https://github.com/features/codespaces) (но не желательно, т.к. очень ограниченный функционал!)
@@ -235,14 +250,6 @@ git config --global user.email "rosa@mail.ru"
 
 Установка расширений
 
-> ### Установка расширений для `VS Code` может быть заблокирована!
-
-Временное решение, установка и обновление расширений вручную:
-- [Открываем сайт загрузчика расширений https://vsix.2i.gs/](https://vsix.2i.gs/)
-- [Находим нужное вам расширение на https://marketplace.visualstudio.com/](https://marketplace.visualstudio.com/)
-- Скачиваем нужные расширения в отдельную папку и устанавливаем их через `Install From VSIX` в `Extensions` редактора **VS Code**
-- Или используем НВП
-
 ![VS Code](/content/img/VSCODE_ext.jpg)
 
 - [WSL](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-wsl)
@@ -257,6 +264,15 @@ git config --global user.email "rosa@mail.ru"
 - [Mermaid Ink](https://marketplace.visualstudio.com/items?itemName=timmilesdw.mermaid-ink)
 - [YAML](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml)
 - [XML](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-xml)
+- [Container Tools](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-containers)
+
+> ### Установка расширений для `VS Code` может быть заблокирована!
+
+Временное решение, установка и обновление расширений вручную:
+- [Открываем сайт загрузчика расширений https://vsix.2i.gs/](https://vsix.2i.gs/)
+- [Находим нужное вам расширение на https://marketplace.visualstudio.com/](https://marketplace.visualstudio.com/)
+- Скачиваем нужные расширения в отдельную папку и устанавливаем их через `Install From VSIX` в `Extensions` редактора **VS Code**
+- Или используем КВН
 
 Открыть и закрыть интегрированный терминал **VS Code** по команде **Ctrl+~** (контрл тильда(Ё))
 
@@ -264,7 +280,7 @@ git config --global user.email "rosa@mail.ru"
 ```shell
 code .
 ```
-*code точка
+code точка
 
 [Подробней о настройках VSCode](https://gitflic.ru/project/rurewa/education/blob?file=content/Programming/VCode.md&branch=master&mode=markdown)
 
@@ -318,5 +334,3 @@ code .
 * [Вопросы к экзамену по дисциплине "Технология разработки и защиты БД"](/content/Courses/Basics_database_design/questions.md)
 
 > Если вы обнаружили ошибку в этом тексте - сообщите пожалуйста автору!
-
- 

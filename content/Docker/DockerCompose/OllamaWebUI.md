@@ -2,18 +2,26 @@
 
 Это руководство создаст полностью автономную локальную нейросеть, работающую без доступа к интернету после первичной настройки.
 
+- > ## Для выполнения этого задания используйте WSL или любой другой Linux или Mac!
+- > Никогда в разработке не используйте русские имена файлов и каталогов!
+- > Никогда в разработке не используйте пробелы и спец.символы в именах файлов и каталогов!
+- > Перед созданием проекта убедитесь, что порт, который собираетесь использовать не занят другим приложением!
+- > Создание проекта лучше начать с "чистого листа", предварительно остановив и удалив все другие контейнеры и образы!
+
 ---
 
 ## 📋 Что мы создадим
 
-*   **Контейнер `ollama`** — движок нейросети, хранит модели
-*   **Контейнер `open-webui`** — веб-интерфейс для общения с моделью
-*   **Доступ** через `http://localhost:81`
-*   **Модель** импортируется вручную из файла `.gguf`, скачанного с Hugging Face
+*   **Контейнер `ollama`** — движок нейросети, хранит модели.
+*   **Контейнер `open-webui`** — веб-интерфейс для общения с моделью.
+*   **Доступ** через `http://localhost:81`.
+*   **Модель** импортируется вручную из файла `.gguf`, скачанного с Hugging Face.
 
 ---
 
 ## Шаг 1. Подготовка рабочей папки
+
+> *Примечание: Для выполнения используйте WSL (если вы на Windows) или любой дистрибутив Linux.*
 
 Создайте отдельную папку для проекта и перейдите в неё:
 
@@ -23,19 +31,15 @@ mkdir -p ~/ollama-stack && cd ~/ollama-stack
 
 ---
 
-## Шаг 2. Создание файла `docker-compose.yml`
+## Шаг 2. Создание файла `compose.yml`
 
 Создайте файл `docker-compose.yml` в этой папке:
 
 ```bash
-nano docker-compose.yml
+nano compose.yaml
 ```
-
 Вставьте в него следующее содержимое:
-
 ```yaml
-version: '3.8'
-
 services:
   # 1. Движок Ollama
   ollama:
@@ -46,11 +50,14 @@ services:
       - "11434:11434"
     volumes:
       - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+      - OLLAMA_NUM_THREADS=6  # Оптимизация для i7-8550U (оставляем 2 потока системе)
     dns:
       - 8.8.8.8
       - 1.1.1.1
-    environment:
-      - OLLAMA_HOST=0.0.0.0
+    networks:
+      - ai-network
 
   # 2. Веб-интерфейс Open WebUI
   open-webui:
@@ -65,19 +72,18 @@ services:
       - OLLAMA_BASE_URL=http://ollama:11434
     depends_on:
       - ollama
+    networks:
+      - ai-network
 
 volumes:
   ollama_data:
   open-webui_data:
+
+networks:
+  ai-network:
+    driver: bridge
 ```
-
-Сохраните файл (`Ctrl+O`, `Enter`, `Ctrl+X` в nano).
-
-### Что здесь важно:
-*   **`dns: 8.8.8.8`** — на случай, если в будущем захотите скачать модель через `ollama pull`
-*   **`ports: "81:8080"`** — порт 81 снаружи, 8080 внутри (т.к. порт 80 у вас занят)
-*   **`http://ollama:11434`** — внутренняя сеть Docker, контейнеры видят друг друга по именам сервисов
-*   **Именованные volumes** — данные сохраняются между перезапусками
+*(Сохраните файл: `Ctrl+S` и `Ctrl+X` для выхода из **nano**.
 
 ---
 
@@ -94,88 +100,76 @@ docker compose up -d
 ```bash
 docker compose ps
 ```
-
 Оба контейнера должны иметь статус `Up` (или `Up (healthy)` для open-webui).
 
 ---
 
 ## Шаг 4. Скачивание модели с Hugging Face
 
-1. Откройте браузер и перейдите на страницу с квантованными моделями. Например:
-   * **Llama 3.2 (3B):** https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF/tree/main
-   * **Qwen 2.5 (7B):** https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF/tree/main
-
-2. Скачайте файл с расширением `.gguf`. Рекомендуется вариант **`Q4_K_M`** — оптимальный баланс качества и скорости. Например:
-   ```
-   Llama-3.2-3B-Instruct-Q4_K_M.gguf
-   ```
-
-3. Файл сохранится в папку `~/Downloads` (или `~/Загрузки`).
+1. Откройте браузер и перейдите по прямой ссылке для скачивания (выберите одну):
+   * **Qwen 2.5 (1.5B) - Рекомендуется:** [Скачать Qwen2.5-1.5B-Instruct-Q4_K_M.gguf](https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf)
+   * **Llama 3.2 (1B):** [Скачать Llama-3.2-1B-Instruct-Q4_K_M.gguf](https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF/resolve/main/Llama-3.2-1B-Instruct-Q4_K_M.gguf)
+2. Файл с расширением `.gguf` сохранится в папку `~/Downloads` (или `~/Загрузки`).
 
 ---
 
 ## Шаг 5. Копирование модели в контейнер Ollama
 
 Скопируйте скачанный файл в папку `/tmp` внутри контейнера `ollama`:
-
 ```bash
-# Если файл в ~/Downloads
-docker cp ~/Downloads/Llama-3.2-3B-Instruct-Q4_K_M.gguf ollama:/tmp/model.gguf
+# Если файл в ~/Downloads (английская версия):
+docker cp ~/Downloads/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf ollama:/tmp/light-model.gguf
 
-# ИЛИ если файл в ~/Загрузки
-docker cp ~/Загрузки/Llama-3.2-3B-Instruct-Q4_K_M.gguf ollama:/tmp/model.gguf
+# ИЛИ если файл в ~/Загрузки (русская версия):
+docker cp ~/Загрузки/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf ollama:/tmp/light-model.gguf
 ```
-
-⚠️ Замените имя файла на то, которое вы скачали.
+⚠️ *Замените имя файла на то, которое вы фактически скачали.*
 
 ---
 
 ## Шаг 6. Создание модели в Ollama
 
-Теперь скажем Ollama собрать модель из этого файла.
+Теперь скажем Ollama собрать модель из этого файла с оптимальными настройками.
 
 ### 6.1. Создайте файл Modelfile внутри контейнера:
-
 ```bash
-docker exec -it ollama sh -c 'echo "FROM /tmp/model.gguf" > /tmp/Modelfile'
+docker exec -it ollama sh -c 'cat > /tmp/Modelfile-light << EOF
+FROM /tmp/light-model.gguf
+PARAMETER num_ctx 8192
+PARAMETER num_thread 6
+EOF'
 ```
 
-### 6.2. Соберите модель с именем `my-llama3.2`:
-
+### 6.2. Соберите модель с понятным именем:
 ```bash
-docker exec -it ollama ollama create my-llama3.2 -f /tmp/Modelfile
+docker exec -it ollama ollama create qwen-1.5b-fast -f /tmp/Modelfile-light
 ```
-
-Вы увидите процесс сборки:
-```
-transferring model data
-using existing layer sha256:...
-creating new layer sha256:...
-creating new metadata layer
-writing manifest
-success
-```
+*(Дождитесь сообщения `success`)*
 
 ### 6.3. Проверьте, что модель появилась:
-
 ```bash
 docker exec -it ollama ollama list
 ```
-
 Должен быть вывод вроде:
+```text
+NAME                     ID              SIZE      MODIFIED
+qwen-1.5b-fast:latest    27e5ef3c667e    986 MB    3 seconds ago
 ```
-NAME                  ID              SIZE      MODIFIED
-my-llama3.2:latest    56b0dceba6e9    2.0 GB    1 minute ago
+Полноценный диалог, где вы пишете сообщение, модель отвечает, и вы можете продолжать беседу:
+```shell
+docker exec -it ollama ollama run qwen-1.5b-fast
 ```
+выйти из чата: Напишите команду `/bye` и нажмите **Enter** или нажмите комбинацию клавиш **Ctrl+D.**
 
 ---
 
 ## Шаг 7. Подключение модели в Open WebUI
 
-1. Откройте браузер и перейдите по адресу: **http://localhost:81**
+1. Откройте браузер и перейдите по адресу: **[http://localhost:81](http://localhost:81)**
 2. При первом входе создайте аккаунт администратора.
-3. В выпадающем списке моделей сверху выберите **`my-llama3.2`**.
-4. Напишите любое сообщение, например: *"Привет! Кто ты?"*
+3. Нажмите кнопку **`+` (New Chat)** в левом верхнем углу (это критически важно для скорости!).
+4. В выпадающем списке моделей сверху выберите **`qwen-1.5b-fast`**.
+5. Напишите любое сообщение, например: *"Привет! Кто ты?"*
 
 🎉 Готово! Вы общаетесь с локальной нейросетью.
 
@@ -184,66 +178,47 @@ my-llama3.2:latest    56b0dceba6e9    2.0 GB    1 minute ago
 ## 🔧 Полезные команды на будущее
 
 ### Управление стеком (из папки `~/ollama-stack`):
-
 ```bash
-# Остановить все контейнеры
-docker compose stop
-
-# Запустить снова
-docker compose start
-
-# Перезапустить
-docker compose restart
-
-# Посмотреть логи
-docker compose logs -f
-
-# Полное удаление (контейнеры + volumes, т.е. ВСЕ данные)
-docker compose down -v
+docker compose stop          # Остановить все контейнеры
+docker compose start         # Запустить снова
+docker compose restart       # Перезапустить
+docker compose logs -f       # Посмотреть логи
+docker stats                 # Получить статистику по запущенным контейнерам (CPU/RAM)
+docker compose down -v       # Полное удаление (контейнеры + volumes, т.е. ВСЕ данные)
 ```
 
 ### Управление моделями:
-
 ```bash
-# Список моделей
-docker exec -it ollama ollama list
-
-# Удалить модель
-docker exec -it ollama ollama rm my-llama3.2
-
-# Очистить временные файлы после импорта
-docker exec -it ollama rm /tmp/model.gguf /tmp/Modelfile
+docker exec -it ollama ollama list                    # Список моделей
+docker exec -it ollama ollama rm qwen-1.5b-fast       # Удалить модель
+docker exec -it ollama rm /tmp/light-model.gguf /tmp/Modelfile-light  # Очистить временные файлы
 ```
 
 ### Добавление новой модели (повтор Шагов 4–6):
-
 ```bash
 # 1. Скопировать новый файл
 docker cp ~/Downloads/НоваяМодель.gguf ollama:/tmp/newmodel.gguf
 
 # 2. Создать Modelfile
-docker exec -it ollama sh -c 'echo "FROM /tmp/newmodel.gguf" > /tmp/Modelfile'
+docker exec -it ollama sh -c 'echo "FROM /tmp/newmodel.gguf" > /tmp/Modelfile-new'
 
-# 3. Собрать модель
-docker exec -it ollama ollama create моя-новая-модель -f /tmp/Modelfile
+# 3. Собрать модель (имя должно быть только на латинице, с цифрами и дефисами!)
+docker exec -it ollama ollama create my-new-model -f /tmp/Modelfile-new
 
 # 4. Очистить временные файлы
-docker exec -it ollama rm /tmp/newmodel.gguf /tmp/Modelfile
+docker exec -it ollama rm /tmp/newmodel.gguf /tmp/Modelfile-new
 ```
 
 ### Продвинутый Modelfile (с настройками):
-
-Если хотите задать системный промпт или параметры генерации, создайте Modelfile так:
-
+Если хотите задать системный промпт или параметры генерации:
 ```bash
-docker exec -it ollama sh -c 'cat > /tmp/Modelfile << EOF
-FROM /tmp/model.gguf
-
+docker exec -it ollama sh -c 'cat > /tmp/Modelfile-adv << EOF
+FROM /tmp/newmodel.gguf
 PARAMETER temperature 0.7
 PARAMETER num_ctx 4096
-
 SYSTEM """Ты — полезный ассистент. Отвечай кратко и по делу."""
 EOF'
+docker exec -it ollama ollama create my-smart-model -f /tmp/Modelfile-adv
 ```
 
 ---
@@ -264,8 +239,42 @@ EOF'
 | `open-webui` не видит модель | `docker restart open-webui` + `Ctrl+F5` в браузере |
 | Порт 81 занят | Замените `"81:8080"` на `"82:8080"` в `docker-compose.yml` |
 | Контейнер `ollama` не стартует | `docker compose logs ollama` — посмотрите причину |
-| Не хватает RAM для модели | Используйте модели поменьше: `Qwen2.5-1.5B` или `Llama-3.2-1B` |
+| Не хватает RAM / всё тормозит | Используйте модели поменьше: `Qwen2.5-1.5B` или `Llama-3.2-1B`. Всегда начинайте новый чат (`+`). |
+| Ошибка `invalid model name` | Убедитесь, что имя модели содержит только латинские буквы, цифры, точки и дефисы (без пробелов и кириллицы). |
 
----
 
-Готово! Теперь у вас есть полностью документированная, воспроизводимая и автономная локальная нейросеть. 🚀
+**Результат оформить в виде отдельного `README.md` со скриншотами результатов ваших действий и прислать ссылку преподавателю.**
+
+### Добавить модель microsoft_Phi-4-mini
+
+https://huggingface.co/bartowski/microsoft_Phi-4-mini-instruct-GGUF/resolve/main/microsoft_Phi-4-mini-instruct-Q4_K_M.gguf?download=true
+
+
+## Обновление ollama/ollama, Open WebUI в проекте ollama-stack
+
+Вернуться в каталог проекта `ollama-stack`:
+```shell
+cd ollama-stack/
+```
+Выполнить загрузку самых последних версий образов проекта:
+```shell
+docker compose pull
+```
+Пересоздать контейнеры из новых образов:
+```shell
+docker compose up -d
+```
+Флаг -d означает запуск в фоновом режиме
+
+После обновления старые версии образов остаются на диске как "висячие" (dangling). Эта команда безопасно удалит их, освободив место:
+```shell
+docker image prune -f
+```
+Получить доступные в контейнере AI-модели:
+```shell
+docker exec -it ollama ollama list
+```
+
+
+
+> Если вы обнаружили ошибку в этом тексте - сообщите пожалуйста автору!

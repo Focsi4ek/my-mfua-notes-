@@ -158,16 +158,14 @@ docker pull welcome-to-docker
 ```shell
 docker ps -a
 ```
+
+[Проверка: открыть http://localhost:8088 в браузере](http://localhost:8088)
+
+
 Получить информацию по загруженному образу:
 ```shell
 docker inspect welcome-to-docker
 ```
-
-Проверить защенный конейнер **Nginx**
-```shell
-http://localhost:8088
-```
-
 Зайти в контейнер
 ```shell
 docker exec -it welcome-to-docker /bin/sh
@@ -212,5 +210,6 @@ exit
 ### Ссылки
 
 - [Docker Reminder](https://www.altlinux.org/Docker_Reminder)
+- [Руководство по созданию приложения-контейнера с помощью Visual Studio Code](https://learn.microsoft.com/ru-ru/visualstudio/docker/tutorials/docker-tutorial?WT.mc_id=vscode_docker_aka_getstartedwithdocker)
 
 > Если вы обнаружили ошибку в этом тексте - сообщите пожалуйста автору!

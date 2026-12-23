@@ -298,6 +298,10 @@ cd -
 ```shell
 rm -rf newDir
 ```
+или
+```shell
+rmdir hicolor/
+```
 
 Знаки:
 - `\` - обратный слэш (бэкслэш) - признак каталога, Windows

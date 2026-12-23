@@ -1,10 +1,12 @@
-# Docker CLI
+# Лабораторные работы Docker Image CLI
 
 (CLI - command line interface, командная строка)
 
+- [Что такое Docker?](/content/Docker/Docs/ThatIsDocker.md)
+- [DockerHub](/content/Docker/Docs/DockerHub.md)
+
 ## Коллекция готовых Docker-образов из Docker Hub и других источников
 
-1. [DockerHub](/content/Docker/ImageLibrary/DockerHub.md)
 1. [Веб-сервер Nginx](/content/Docker/ImageLibrary/Nginx.md)
 1. [Welcome to Docker](/content/Docker/ImageLibrary/WelcomeToDocker.md)
 1. [Apache](/content/Docker/ImageLibrary/Apache.md)
@@ -25,10 +27,8 @@
 1. [Тест скорости интернета Speedtest](/content/Docker/ImageLibrary/speedtest.md)
 1. [Файловый обменник](/content/Docker/ImageLibrary/file-server.md)
 1. [Jira](/content/Docker/ImageLibrary/Jira.md)
-1. [Pcb2gcode](/content/Docker/ImageLibrary/Pcb2gcode.md)
-1. [Alt Linux в Docker](/content/Docker/ImageLibrary/AltInDocker.md)
 1. [Ollama и Open WebUI+Ollama](/content/Docker/ImageLibrary/Ollama.md)
 1. [LibreDB Studio](/content/Docker/ImageLibrary/LibreDB_Studio.md)
-1. []()
+1. [Doom/Freedoom](/content/Docker/ImageLibrary/Doom.md)
 
 > Если вы обнаружили ошибку в этом тексте - сообщите пожалуйста автору!
